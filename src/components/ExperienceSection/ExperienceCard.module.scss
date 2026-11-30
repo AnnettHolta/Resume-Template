@@ -223,7 +223,8 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: $color-text-primary;
-  min-width: 110px;
+  min-width: 2ch;
+  max-width: 100%;
   field-sizing: content;
 }
 
@@ -232,7 +233,8 @@
   font-size: 0.8125rem;
   font-weight: 400;
   color: $color-text-secondary;
-  min-width: 65px;
+  min-width: 2ch;
+  max-width: 100%;
   field-sizing: content;
 }
 
@@ -261,7 +263,8 @@
   @extend %ghostInput;
   font-size: 0.75rem;
   color: $color-text-secondary;
-  min-width: 85px;
+  min-width: 2ch;
+  max-width: 100%;
   field-sizing: content;
 }
 
