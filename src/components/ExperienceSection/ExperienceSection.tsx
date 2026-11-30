@@ -87,6 +87,7 @@ export function ExperienceSection({
             <ExperienceCard
               key={item.id}
               item={item}
+              canEdit={canEdit}
               isDraggable={canEdit && items.length > 1}
               isDragging={draggedIndex === idx}
               isDropTarget={

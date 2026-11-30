@@ -11,6 +11,7 @@ import styles from "./ExperienceCard.module.scss";
 
 interface ExperienceCardProps {
   item: ExperienceItem;
+  canEdit?: boolean;
   isDraggable?: boolean;
   isDragging?: boolean;
   isDropTarget?: boolean;
@@ -24,6 +25,7 @@ interface ExperienceCardProps {
 
 export function ExperienceCard({
   item,
+  canEdit = true,
   isDraggable = false,
   isDragging = false,
   isDropTarget = false,
@@ -227,6 +229,7 @@ export function ExperienceCard({
         <ExperienceBullets
           itemId={item.id}
           bullets={draft.bullets}
+          canEdit={canEdit}
           onChangeBullets={(nextBullets, commitNow) => {
             const nextDraft = { ...draft, bullets: nextBullets };
             setDraft(nextDraft);
