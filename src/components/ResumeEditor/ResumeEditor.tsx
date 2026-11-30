@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ResumeData } from "@/types/resume";
 import { downloadResumeJson, parseResumeJson } from "@/lib/resumeStorage";
 import { clearAvatarGallery } from "@/lib/avatarStorage";
@@ -26,6 +33,9 @@ import { settleEditorDraft, useEditorAccess } from "./useEditorAccess";
 import styles from "./ResumeEditor.module.scss";
 
 const mcpEnabled = process.env.NEXT_PUBLIC_MCP_ENABLED !== "false";
+const WatermarkModal = lazy(
+  () => import("@/components/WatermarkModal/WatermarkModal"),
+);
 
 interface ResumeEditorProps {
   initialData: ResumeData;
@@ -51,9 +61,12 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
   const setStatusMessage = useResumeStore((s) => s.setStatusMessage);
 
   const [isMcpModalOpen, setIsMcpModalOpen] = useState(false);
+  const [isWatermarkModalOpen, setIsWatermarkModalOpen] = useState(false);
+  const [hasOpenedWatermark, setHasOpenedWatermark] = useState(false);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
+  const [wasWriter, setWasWriter] = useState(false);
   const [printMode, setPrintMode] = useState<PrintMode>("printer");
   const pendingPrint = useRef(false);
 
@@ -62,6 +75,10 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
   const currentResume = activeEntries[activeIndex] ?? initialData;
   const access = useEditorAccess(initialData);
   const { isWriter, isWriterNow } = access;
+  if (wasWriter !== isWriter) {
+    setWasWriter(isWriter);
+    if (wasWriter && !isWriter) setResetVersion((version) => version + 1);
+  }
 
   const { mcpToken, isMcpExpired, isEditorConnected, notifyTokenChange } =
     useMcpSync(initialData, isWriter && mcpEnabled, isWriterNow);
@@ -132,13 +149,17 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
         onImportJson={handleImportJson}
         onReset={() => setIsResetConfirmOpen(true)}
         onOpenMcp={() => setIsMcpModalOpen(true)}
+        onOpenWatermark={() => {
+          setHasOpenedWatermark(true);
+          setIsWatermarkModalOpen(true);
+        }}
         onPrint={() => setIsPrintModalOpen(true)}
       />
 
       <main className={styles.canvas}>
         <EditorAccessNotice {...access} />
         <div
-          key={`${currentResume.resumeId}-${isWriter}-${resetVersion}`}
+          key={`${currentResume.resumeId}-${resetVersion}`}
           className={styles.sheet}
         >
           <ResumeHeader
@@ -153,6 +174,7 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
               items={currentResume.experience}
               onChange={(experience) => commitSection({ experience })}
               canEdit={isWriter}
+              showSkills={(currentResume.skillsDisplay ?? "all") !== "skills"}
             />
             <EducationSection
               items={currentResume.education}
@@ -163,6 +185,10 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
               experienceSkills={currentResume.experience.flatMap(
                 (exp) => exp.skills ?? [],
               )}
+              skillsDisplay={currentResume.skillsDisplay ?? "all"}
+              onChangeSkillsDisplay={(skillsDisplay) =>
+                commitSection({ skillsDisplay })
+              }
               onChange={(skills) => commitSection({ skills })}
               canEdit={isWriter}
             />
@@ -215,6 +241,27 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
           isOpen={isMcpModalOpen}
           onClose={() => setIsMcpModalOpen(false)}
         />
+      )}
+
+      {hasOpenedWatermark && (
+        <Suspense fallback={null}>
+          <WatermarkModal
+            isOpen={isWriter && isWatermarkModalOpen}
+            initialWatermark={currentResume.profile.watermark ?? ""}
+            onSave={(watermark) => {
+              if (!isWriterNow()) return;
+              const trimmed = watermark.trim();
+              commitSection({
+                profile: {
+                  ...currentResume.profile,
+                  watermark: trimmed || undefined,
+                },
+              });
+              setIsWatermarkModalOpen(false);
+            }}
+            onClose={() => setIsWatermarkModalOpen(false)}
+          />
+        </Suspense>
       )}
 
       <PrintModal

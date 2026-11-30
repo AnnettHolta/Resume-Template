@@ -21,11 +21,13 @@ export function useAvatarBlob(
   canEdit = true,
   canEditNow?: () => boolean,
 ) {
-  const [gallery, setGallery] = useState<AvatarGallery>({
-    photos: [],
-    selectedId: null,
+  const [{ gallery, urls }, setGalleryState] = useState<{
+    gallery: AvatarGallery;
+    urls: Record<string, string>;
+  }>({
+    gallery: { photos: [], selectedId: null },
+    urls: {},
   });
-  const [urls, setUrls] = useState<Record<string, string>>({});
   const [isProcessing, setProcessing] = useState(false);
   const [errorMessage, setError] = useState<string | null>(null);
   const authority = useRef({ resumeId, canEdit, canEditNow });
@@ -46,15 +48,30 @@ export function useAvatarBlob(
   useEffect(() => {
     let cancelled = false;
     let sequence = 0;
+    let photoUrls: Record<string, string> = {};
     const load = async () => {
       const current = ++sequence;
       try {
-        const next = resumeId
+        const nextGallery = resumeId
           ? await getAvatarGallery(resumeId)
           : { photos: [], selectedId: null };
-        if (!cancelled && current === sequence) setGallery(next);
+        if (cancelled || current !== sequence) return;
+
+        const nextUrls = Object.fromEntries(
+          nextGallery.photos.map(({ id, blob }) => [
+            id,
+            photoUrls[id] ?? URL.createObjectURL(blob),
+          ]),
+        );
+        for (const [id, url] of Object.entries(photoUrls)) {
+          if (!Object.hasOwn(nextUrls, id)) URL.revokeObjectURL(url);
+        }
+        photoUrls = nextUrls;
+        setGalleryState({ gallery: nextGallery, urls: nextUrls });
       } catch {
-        if (!cancelled) setError("Could not load saved photos.");
+        if (!cancelled && current === sequence) {
+          setError("Could not load saved photos.");
+        }
       }
     };
     void load();
@@ -62,18 +79,9 @@ export function useAvatarBlob(
     return () => {
       cancelled = true;
       window.removeEventListener(AVATAR_CHANGED_EVENT, load);
+      Object.values(photoUrls).forEach((url) => URL.revokeObjectURL(url));
     };
   }, [resumeId]);
-
-  useEffect(() => {
-    const next = Object.fromEntries(
-      gallery.photos.map(({ id, blob }) => [id, URL.createObjectURL(blob)]),
-    );
-    // Object URLs are browser resources and must be created and revoked in an effect.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUrls(next);
-    return () => Object.values(next).forEach((url) => URL.revokeObjectURL(url));
-  }, [gallery]);
 
   const mutate = useCallback(
     async (change: (gallery: AvatarGallery) => AvatarGallery) => {

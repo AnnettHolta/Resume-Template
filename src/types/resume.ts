@@ -11,6 +11,7 @@ export interface ResumeProfile {
   name: string;
   headline: string;
   summary: string;
+  watermark?: string;
   contact: ContactInfo;
 }
 
@@ -25,6 +26,7 @@ export interface ExperienceItem {
   endDate: string;
   bullets: string[];
   skills?: string[];
+  allowPageBreak?: boolean;
 }
 
 export interface EducationItem {
@@ -36,10 +38,13 @@ export interface EducationItem {
   endDate: string;
 }
 
+export type SkillsDisplayMode = "all" | "per-role" | "skills";
+
 export interface ResumeData {
   resumeId?: string;
   profile: ResumeProfile;
   experience: ExperienceItem[];
   education: EducationItem[];
   skills: string[];
+  skillsDisplay?: SkillsDisplayMode;
 }

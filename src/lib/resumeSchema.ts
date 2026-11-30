@@ -13,6 +13,7 @@ export const ResumeProfileSchema = z.object({
   name: z.string(),
   headline: z.string(),
   summary: z.string(),
+  watermark: z.string().optional(),
   contact: ContactInfoSchema,
 });
 
@@ -27,6 +28,7 @@ export const ExperienceItemSchema = z.object({
   endDate: z.string(),
   bullets: z.array(z.string()),
   skills: z.array(z.string()).optional(),
+  allowPageBreak: z.boolean().optional(),
 });
 
 export const EducationItemSchema = z.object({
@@ -38,10 +40,13 @@ export const EducationItemSchema = z.object({
   endDate: z.string(),
 });
 
+export const SkillsDisplayModeSchema = z.enum(["all", "per-role", "skills"]);
+
 export const ResumeDataSchema = z.object({
   resumeId: z.uuid().optional(),
   profile: ResumeProfileSchema,
   experience: z.array(ExperienceItemSchema),
   education: z.array(EducationItemSchema),
   skills: z.array(z.string()),
+  skillsDisplay: SkillsDisplayModeSchema.optional(),
 });

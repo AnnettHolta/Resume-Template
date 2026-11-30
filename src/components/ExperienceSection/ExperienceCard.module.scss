@@ -223,7 +223,8 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: $color-text-primary;
-  min-width: 110px;
+  min-width: 2ch;
+  max-width: 100%;
   field-sizing: content;
 }
 
@@ -232,7 +233,8 @@
   font-size: 0.8125rem;
   font-weight: 400;
   color: $color-text-secondary;
-  min-width: 65px;
+  min-width: 2ch;
+  max-width: 100%;
   field-sizing: content;
 }
 
@@ -261,7 +263,8 @@
   @extend %ghostInput;
   font-size: 0.75rem;
   color: $color-text-secondary;
-  min-width: 85px;
+  min-width: 2ch;
+  max-width: 100%;
   field-sizing: content;
 }
 
@@ -271,6 +274,12 @@
   gap: 0.25rem;
   opacity: 0.65;
   transition: opacity 0.15s ease;
+}
+
+.cardAllowBreak {
+  @media print {
+    break-inside: auto;
+  }
 }
 
 .cardDragging {
@@ -322,5 +331,20 @@
   &:hover {
     background: $color-danger-soft;
     color: $color-danger;
+  }
+}
+
+.breakToggleBtn:hover {
+  background: $color-bg-hover;
+  color: $color-text-primary;
+}
+
+.breakToggleActive {
+  background: $color-accent-blue-soft;
+  color: $color-accent-blue;
+
+  &:hover {
+    background: $color-accent-blue-soft;
+    color: $color-accent-blue;
   }
 }

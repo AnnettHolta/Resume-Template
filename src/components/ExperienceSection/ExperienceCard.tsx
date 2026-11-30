@@ -11,6 +11,8 @@ import styles from "./ExperienceCard.module.scss";
 
 interface ExperienceCardProps {
   item: ExperienceItem;
+  canEdit?: boolean;
+  showSkills?: boolean;
   isDraggable?: boolean;
   isDragging?: boolean;
   isDropTarget?: boolean;
@@ -24,6 +26,8 @@ interface ExperienceCardProps {
 
 export function ExperienceCard({
   item,
+  canEdit = true,
+  showSkills = true,
   isDraggable = false,
   isDragging = false,
   isDropTarget = false,
@@ -69,7 +73,9 @@ export function ExperienceCard({
 
   return (
     <article
-      className={`${styles.card} ${isDragging ? styles.cardDragging : ""} ${
+      className={`${styles.card} ${
+        draft.allowPageBreak ? styles.cardAllowBreak : ""
+      } ${isDragging ? styles.cardDragging : ""} ${
         isDropTarget ? styles.cardDropTarget : ""
       }`}
       data-experience-id={item.id}
@@ -220,6 +226,15 @@ export function ExperienceCard({
 
           <ExperienceCardActions
             isDraggable={isDraggable}
+            allowPageBreak={Boolean(draft.allowPageBreak)}
+            onTogglePageBreak={() => {
+              const nextDraft = {
+                ...draft,
+                allowPageBreak: !draft.allowPageBreak,
+              };
+              setDraft(nextDraft);
+              commitItem(nextDraft);
+            }}
             onDelete={() => onDelete(item.id)}
           />
         </div>
@@ -227,6 +242,7 @@ export function ExperienceCard({
         <ExperienceBullets
           itemId={item.id}
           bullets={draft.bullets}
+          canEdit={canEdit}
           onChangeBullets={(nextBullets, commitNow) => {
             const nextDraft = { ...draft, bullets: nextBullets };
             setDraft(nextDraft);
@@ -235,15 +251,17 @@ export function ExperienceCard({
           onBlurCommit={() => commitItem(draft)}
         />
 
-        <ExperienceSkills
-          itemId={item.id}
-          skills={draft.skills ?? []}
-          onChangeSkills={(nextSkills) => {
-            const nextDraft = { ...draft, skills: nextSkills };
-            setDraft(nextDraft);
-            commitItem(nextDraft);
-          }}
-        />
+        {showSkills && (
+          <ExperienceSkills
+            itemId={item.id}
+            skills={draft.skills ?? []}
+            onChangeSkills={(nextSkills) => {
+              const nextDraft = { ...draft, skills: nextSkills };
+              setDraft(nextDraft);
+              commitItem(nextDraft);
+            }}
+          />
+        )}
       </div>
     </article>
   );

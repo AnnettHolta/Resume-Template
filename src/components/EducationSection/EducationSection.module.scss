@@ -172,7 +172,8 @@
   @extend %ghostInput;
   font-size: 0.84375rem;
   color: $color-text-primary;
-  min-width: 100px;
+  min-width: 2ch;
+  max-width: 100%;
   field-sizing: content;
 }
 

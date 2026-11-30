@@ -99,4 +99,61 @@ describe("ExperienceSection", () => {
     fireEvent.pointerUp(window);
     expect(firstCard).toHaveAttribute("draggable", "false");
   });
+
+  it("supports drag-and-drop reordering of bullet points via the bullet drag handle", () => {
+    const onChange = vi.fn();
+    const itemWithBullets: ExperienceItem = {
+      ...sampleItems[0],
+      bullets: ["First achievement.", "Second achievement."],
+    };
+    render(<ExperienceSection items={[itemWithBullets]} onChange={onChange} />);
+
+    const card = screen.getByRole("article");
+    const bullets = screen.getAllByRole("listitem");
+    const handles = screen.getAllByRole("img", {
+      name: "Drag to reorder point",
+    });
+    expect(bullets).toHaveLength(2);
+    expect(bullets[0]).toHaveAttribute("draggable", "false");
+
+    const dataTransfer = {
+      effectAllowed: "move",
+      dropEffect: "move",
+      setData: vi.fn(),
+    };
+
+    fireEvent.pointerDown(handles[0]);
+    expect(bullets[0]).toHaveAttribute("draggable", "true");
+    expect(card).toHaveAttribute("draggable", "false");
+
+    fireEvent.dragStart(bullets[0], { dataTransfer });
+    fireEvent.dragOver(bullets[1], { dataTransfer });
+    fireEvent.drop(bullets[1], { dataTransfer });
+
+    expect(onChange).toHaveBeenCalledWith([
+      {
+        ...itemWithBullets,
+        bullets: ["Second achievement.", "First achievement."],
+      },
+    ]);
+  });
+
+  it("toggles per-card allowPageBreak on print", () => {
+    const onChange = vi.fn();
+    render(<ExperienceSection items={[sampleItems[0]]} onChange={onChange} />);
+
+    const toggle = screen.getByRole("button", {
+      name: "Allow page break on print",
+    });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(onChange).toHaveBeenCalledWith([
+      {
+        ...sampleItems[0],
+        allowPageBreak: true,
+      },
+    ]);
+  });
 });

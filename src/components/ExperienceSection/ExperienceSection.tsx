@@ -11,12 +11,14 @@ interface ExperienceSectionProps {
   items: ExperienceItem[];
   onChange: (nextItems: ExperienceItem[]) => void;
   canEdit?: boolean;
+  showSkills?: boolean;
 }
 
 export function ExperienceSection({
   items,
   onChange,
   canEdit = true,
+  showSkills = true,
 }: ExperienceSectionProps) {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -87,6 +89,8 @@ export function ExperienceSection({
             <ExperienceCard
               key={item.id}
               item={item}
+              canEdit={canEdit}
+              showSkills={showSkills}
               isDraggable={canEdit && items.length > 1}
               isDragging={draggedIndex === idx}
               isDropTarget={

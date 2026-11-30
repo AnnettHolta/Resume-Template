@@ -24,9 +24,54 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.headerControls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modeSwitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid $color-border-default;
+  border-radius: $radius-pill;
+  background: $color-bg-subtle;
+}
+
+.modeBtn {
+  padding: 0.22rem 0.65rem;
+  border: none;
+  border-radius: $radius-pill;
+  background: transparent;
+  color: $color-text-secondary;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: $color-text-primary;
+  }
+
+  &[aria-pressed="true"] {
+    background: $color-bg-sheet;
+    color: $color-text-primary;
+    box-shadow: $shadow-apple-sm;
+  }
+}
+
+.hiddenHint {
+  font-size: 0.8125rem;
+  color: $color-text-muted;
 }
 
 .reorderToggle {
