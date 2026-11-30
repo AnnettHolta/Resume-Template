@@ -47,7 +47,7 @@
   flex: 1;
   min-width: 0;
 
-  @media screen and (width > 640px) {
+  @media screen and (width > 640px), print {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     container: profile-identity / inline-size;
@@ -57,7 +57,7 @@
     width: 100%;
   }
 
-  @media (max-width: 640px) {
+  @media screen and (max-width: 640px) {
     flex-direction: column;
     align-items: flex-start;
   }

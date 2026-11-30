@@ -21,12 +21,6 @@
   @media screen and (max-width: 640px) {
     width: 112px;
   }
-
-  @media print {
-    :global(html:not([data-print-mode="visual"])) & {
-      width: 60px;
-    }
-  }
 }
 
 .avatarFrame {
