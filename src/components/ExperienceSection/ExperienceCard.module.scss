@@ -276,6 +276,12 @@
   transition: opacity 0.15s ease;
 }
 
+.cardAllowBreak {
+  @media print {
+    break-inside: auto;
+  }
+}
+
 .cardDragging {
   opacity: 0.45;
   transform: scale(0.99);
@@ -325,5 +331,20 @@
   &:hover {
     background: $color-danger-soft;
     color: $color-danger;
+  }
+}
+
+.breakToggleBtn:hover {
+  background: $color-bg-hover;
+  color: $color-text-primary;
+}
+
+.breakToggleActive {
+  background: $color-accent-blue-soft;
+  color: $color-accent-blue;
+
+  &:hover {
+    background: $color-accent-blue-soft;
+    color: $color-accent-blue;
   }
 }

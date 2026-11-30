@@ -137,4 +137,23 @@ describe("ExperienceSection", () => {
       },
     ]);
   });
+
+  it("toggles per-card allowPageBreak on print", () => {
+    const onChange = vi.fn();
+    render(<ExperienceSection items={[sampleItems[0]]} onChange={onChange} />);
+
+    const toggle = screen.getByRole("button", {
+      name: "Allow page break on print",
+    });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(onChange).toHaveBeenCalledWith([
+      {
+        ...sampleItems[0],
+        allowPageBreak: true,
+      },
+    ]);
+  });
 });

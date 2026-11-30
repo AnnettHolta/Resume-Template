@@ -28,6 +28,7 @@ export const ExperienceItemSchema = z.object({
   endDate: z.string(),
   bullets: z.array(z.string()),
   skills: z.array(z.string()).optional(),
+  allowPageBreak: z.boolean().optional(),
 });
 
 export const EducationItemSchema = z.object({

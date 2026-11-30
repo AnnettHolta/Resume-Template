@@ -26,6 +26,7 @@ export interface ExperienceItem {
   endDate: string;
   bullets: string[];
   skills?: string[];
+  allowPageBreak?: boolean;
 }
 
 export interface EducationItem {

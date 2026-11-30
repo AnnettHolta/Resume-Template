@@ -73,7 +73,9 @@ export function ExperienceCard({
 
   return (
     <article
-      className={`${styles.card} ${isDragging ? styles.cardDragging : ""} ${
+      className={`${styles.card} ${
+        draft.allowPageBreak ? styles.cardAllowBreak : ""
+      } ${isDragging ? styles.cardDragging : ""} ${
         isDropTarget ? styles.cardDropTarget : ""
       }`}
       data-experience-id={item.id}
@@ -224,6 +226,15 @@ export function ExperienceCard({
 
           <ExperienceCardActions
             isDraggable={isDraggable}
+            allowPageBreak={Boolean(draft.allowPageBreak)}
+            onTogglePageBreak={() => {
+              const nextDraft = {
+                ...draft,
+                allowPageBreak: !draft.allowPageBreak,
+              };
+              setDraft(nextDraft);
+              commitItem(nextDraft);
+            }}
             onDelete={() => onDelete(item.id)}
           />
         </div>
