@@ -11,6 +11,7 @@ export interface ResumeProfile {
   name: string;
   headline: string;
   summary: string;
+  watermark?: string;
   contact: ContactInfo;
 }
 

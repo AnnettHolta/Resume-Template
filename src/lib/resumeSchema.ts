@@ -13,6 +13,7 @@ export const ResumeProfileSchema = z.object({
   name: z.string(),
   headline: z.string(),
   summary: z.string(),
+  watermark: z.string().optional(),
   contact: ContactInfoSchema,
 });
 

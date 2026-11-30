@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Cpu, Download, Ellipsis, RotateCcw, Upload } from "lucide-react";
+import {
+  Cpu,
+  Download,
+  Ellipsis,
+  RotateCcw,
+  Stamp,
+  Upload,
+} from "lucide-react";
 import styles from "./Toolbar.module.scss";
 
 interface MobileActionsProps {
@@ -12,6 +19,7 @@ interface MobileActionsProps {
   onImport: () => void;
   onSave: () => void;
   onOpenMcp: () => void;
+  onOpenWatermark?: () => void;
   onReset: () => void;
 }
 
@@ -23,6 +31,7 @@ export function MobileActions({
   onImport,
   onSave,
   onOpenMcp,
+  onOpenWatermark,
   onReset,
 }: MobileActionsProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -64,6 +73,16 @@ export function MobileActions({
       enabled: canOpenMcp,
       className: isMcpConnected ? styles.mobileConnected : undefined,
     },
+    ...(onOpenWatermark
+      ? [
+          {
+            label: "Watermark",
+            Icon: Stamp,
+            run: onOpenWatermark,
+            enabled: canEdit,
+          },
+        ]
+      : []),
     {
       label: "Reset",
       Icon: RotateCcw,

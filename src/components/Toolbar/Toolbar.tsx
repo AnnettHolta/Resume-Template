@@ -7,6 +7,7 @@ import {
   Printer,
   Redo2,
   RotateCcw,
+  Stamp,
   Undo2,
   Upload,
 } from "lucide-react";
@@ -29,6 +30,7 @@ interface ToolbarProps {
   onImportJson: (file: File) => void;
   onReset: () => void;
   onOpenMcp: () => void;
+  onOpenWatermark: () => void;
   onPrint: () => void;
 }
 
@@ -47,6 +49,7 @@ export function Toolbar({
   onImportJson,
   onReset,
   onOpenMcp,
+  onOpenWatermark,
   onPrint,
 }: ToolbarProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -151,6 +154,21 @@ export function Toolbar({
           </button>
           <button
             type="button"
+            className={`${styles.pillBtn} ${styles.hideOnMobile}`}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              onOpenWatermark();
+            }}
+            data-tooltip="Edit watermark"
+            data-tooltip-position="bot"
+            aria-label="Watermark"
+            disabled={!canEdit}
+          >
+            <Stamp size={14} className={styles.mutedIcon} />
+            <span className={styles.hideBelowMd}>Watermark</span>
+          </button>
+          <button
+            type="button"
             className={`${styles.pillBtn} ${styles.resetBtn} ${styles.hideOnMobile}`}
             onClick={(event) => {
               event.currentTarget.focus();
@@ -188,6 +206,7 @@ export function Toolbar({
             onImport={() => fileInputRef.current?.click()}
             onSave={onDownloadJson}
             onOpenMcp={onOpenMcp}
+            onOpenWatermark={onOpenWatermark}
             onReset={onReset}
           />
         </div>

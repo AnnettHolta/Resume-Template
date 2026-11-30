@@ -236,6 +236,12 @@ export function ResumeHeader({
             {profile.summary}
           </p>
         </section>
+
+        {profile.watermark?.trim() ? (
+          <p className={styles.watermark}>{profile.watermark}</p>
+        ) : (
+          <hr className={styles.watermarkDivider} />
+        )}
       </div>
     </header>
   );
