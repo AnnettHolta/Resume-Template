@@ -37,10 +37,13 @@ export interface EducationItem {
   endDate: string;
 }
 
+export type SkillsDisplayMode = "all" | "per-role" | "skills";
+
 export interface ResumeData {
   resumeId?: string;
   profile: ResumeProfile;
   experience: ExperienceItem[];
   education: EducationItem[];
   skills: string[];
+  skillsDisplay?: SkillsDisplayMode;
 }

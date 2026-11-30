@@ -174,6 +174,7 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
               items={currentResume.experience}
               onChange={(experience) => commitSection({ experience })}
               canEdit={isWriter}
+              showSkills={(currentResume.skillsDisplay ?? "all") !== "skills"}
             />
             <EducationSection
               items={currentResume.education}
@@ -184,6 +185,10 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
               experienceSkills={currentResume.experience.flatMap(
                 (exp) => exp.skills ?? [],
               )}
+              skillsDisplay={currentResume.skillsDisplay ?? "all"}
+              onChangeSkillsDisplay={(skillsDisplay) =>
+                commitSection({ skillsDisplay })
+              }
               onChange={(skills) => commitSection({ skills })}
               canEdit={isWriter}
             />

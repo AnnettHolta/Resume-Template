@@ -12,6 +12,7 @@ import styles from "./ExperienceCard.module.scss";
 interface ExperienceCardProps {
   item: ExperienceItem;
   canEdit?: boolean;
+  showSkills?: boolean;
   isDraggable?: boolean;
   isDragging?: boolean;
   isDropTarget?: boolean;
@@ -26,6 +27,7 @@ interface ExperienceCardProps {
 export function ExperienceCard({
   item,
   canEdit = true,
+  showSkills = true,
   isDraggable = false,
   isDragging = false,
   isDropTarget = false,
@@ -238,15 +240,17 @@ export function ExperienceCard({
           onBlurCommit={() => commitItem(draft)}
         />
 
-        <ExperienceSkills
-          itemId={item.id}
-          skills={draft.skills ?? []}
-          onChangeSkills={(nextSkills) => {
-            const nextDraft = { ...draft, skills: nextSkills };
-            setDraft(nextDraft);
-            commitItem(nextDraft);
-          }}
-        />
+        {showSkills && (
+          <ExperienceSkills
+            itemId={item.id}
+            skills={draft.skills ?? []}
+            onChangeSkills={(nextSkills) => {
+              const nextDraft = { ...draft, skills: nextSkills };
+              setDraft(nextDraft);
+              commitItem(nextDraft);
+            }}
+          />
+        )}
       </div>
     </article>
   );

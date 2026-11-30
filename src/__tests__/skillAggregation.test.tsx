@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { ExperienceSection } from "@/components/ExperienceSection/ExperienceSection";
 import { ExperienceSkills } from "@/components/ExperienceSection/ExperienceSkills";
 import { ModalController } from "@/components/Modal/ModalController";
 import { SkillsSection } from "@/components/SkillsSection/SkillsSection";
 import { mergeExperienceAndCustomSkills } from "@/lib/skillUtils";
+import type { ExperienceItem } from "@/types/resume";
 
 describe("skillUtils", () => {
   it("deduplicates and sorts work skills by category first, then custom skills by category", () => {
@@ -118,5 +120,72 @@ describe("SkillsSection with experienceSkills", () => {
     expect(
       screen.getByRole("button", { name: "remove mycustom" }),
     ).toBeInTheDocument();
+  });
+
+  it("supports All, Per-Role, and Skills display modes", () => {
+    const onChangeDisplay = vi.fn();
+    const { container, rerender } = render(
+      <SkillsSection
+        skills={["Prisma"]}
+        experienceSkills={["React"]}
+        skillsDisplay="all"
+        onChangeSkillsDisplay={onChangeDisplay}
+        onChange={vi.fn()}
+      />,
+    );
+
+    const section = container.querySelector(
+      'section[aria-labelledby="skills-heading"]',
+    );
+    expect(section).not.toHaveClass("no-print");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Per-Role" }));
+    expect(onChangeDisplay).toHaveBeenCalledWith("per-role");
+
+    rerender(
+      <SkillsSection
+        skills={["Prisma"]}
+        experienceSkills={["React"]}
+        skillsDisplay="per-role"
+        onChangeSkillsDisplay={onChangeDisplay}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(section).toHaveClass("no-print");
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Skills" }));
+    expect(onChangeDisplay).toHaveBeenCalledWith("skills");
+
+    const expItem: ExperienceItem = {
+      id: "exp-1",
+      title: "Engineer",
+      company: "Acme",
+      companyImageUrl: "",
+      employmentType: "Full-time",
+      location: "Remote",
+      startDate: "Jan 2023",
+      endDate: "Present",
+      bullets: ["Built things."],
+      skills: ["React"],
+    };
+    const { rerender: rerenderExp } = render(
+      <ExperienceSection items={[expItem]} onChange={vi.fn()} showSkills />,
+    );
+    expect(
+      screen.getByRole("list", { name: "Role skills" }),
+    ).toBeInTheDocument();
+
+    rerenderExp(
+      <ExperienceSection
+        items={[expItem]}
+        onChange={vi.fn()}
+        showSkills={false}
+      />,
+    );
+    expect(
+      screen.queryByRole("list", { name: "Role skills" }),
+    ).not.toBeInTheDocument();
   });
 });
