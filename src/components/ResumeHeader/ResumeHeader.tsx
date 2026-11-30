@@ -70,11 +70,15 @@ export function ResumeHeader({
                   onBlurCommit={() => onCommit(draft)}
                 />
               )}
-              <div className={isEditing ? styles.printOnly : undefined}>
-                <h1 className={styles.name}>{profile.name}</h1>
-                {profile.headline.trim() && (
-                  <p className={styles.headline}>{profile.headline}</p>
-                )}
+              <div
+                className={`${styles.profileDetails} ${isEditing ? styles.printOnly : ""}`}
+              >
+                <div className={styles.titleBlock}>
+                  <h1 className={styles.name}>{profile.name}</h1>
+                  {profile.headline.trim() && (
+                    <p className={styles.headline}>{profile.headline}</p>
+                  )}
+                </div>
 
                 <address className={styles.metaRow}>
                   {profile.contact.location && (

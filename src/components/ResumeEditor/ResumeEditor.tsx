@@ -54,6 +54,7 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
+  const [wasWriter, setWasWriter] = useState(false);
   const [printMode, setPrintMode] = useState<PrintMode>("printer");
   const pendingPrint = useRef(false);
 
@@ -62,6 +63,10 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
   const currentResume = activeEntries[activeIndex] ?? initialData;
   const access = useEditorAccess(initialData);
   const { isWriter, isWriterNow } = access;
+  if (wasWriter !== isWriter) {
+    setWasWriter(isWriter);
+    if (wasWriter && !isWriter) setResetVersion((version) => version + 1);
+  }
 
   const { mcpToken, isMcpExpired, isEditorConnected, notifyTokenChange } =
     useMcpSync(initialData, isWriter && mcpEnabled, isWriterNow);
@@ -138,7 +143,7 @@ function ResumeEditorContent({ initialData }: ResumeEditorProps) {
       <main className={styles.canvas}>
         <EditorAccessNotice {...access} />
         <div
-          key={`${currentResume.resumeId}-${isWriter}-${resetVersion}`}
+          key={`${currentResume.resumeId}-${resetVersion}`}
           className={styles.sheet}
         >
           <ResumeHeader
